@@ -58,7 +58,7 @@ body{margin:0;background:var(--color-bg)}#dash-root{max-width:1280px;margin:0 au
 .ct .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 .ct .tip{position:absolute;z-index:5;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);color:var(--cds-text-secondary);white-space:nowrap}
 .ct .tip .th{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
-.ct .hero{background:#0B2A5B;color:#fff;border-radius:var(--cds-radius);padding:18px 18px 8px;margin-bottom:10px}
+.ct .hero{background:var(--sud);color:#fff;border-radius:var(--cds-radius);padding:18px 18px 8px;margin-bottom:10px}
 .ct .hero h1,.ct .hero h2{color:#fff}.ct .hero h2{margin-top:12px}
 .ct .hero .lede b{color:#fff;font-weight:700}
 .ct .hero .tile{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28);color:#fff}
