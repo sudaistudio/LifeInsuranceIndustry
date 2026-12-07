@@ -104,6 +104,7 @@
           td.classList.add(v > 0 ? 'up' : v < 0 ? 'dn' : 'z');
           if (h.dataset.heat) td.style.background = `color-mix(in srgb, var(${v > 0 ? '--color-ok' : '--color-bad'}) ${Math.min(45, 6 + Math.abs(v) / 4)}%, transparent)`;
         }
+        if (h.classList.contains('hl')) td.classList.add('hl');
         tr.append(td);
       });
       tr._x = ths.map((h) => r[h.dataset.field]);
