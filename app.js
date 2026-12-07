@@ -40,7 +40,9 @@
         if (!s) return { k, value: null, change: null, rank: null, of: peers.length };
         const rank = 1 + peers.filter((r) => dir * (r[col] - s[col]) > 0).length;
         const change = growth ? s[growth] : prior && s[prior] != null ? Math.round((s[col] - s[prior]) * 100) / 100 : null;
-        return { k, value: s[col], change, rank, of: peers.length };
+        // Rank is out of all private insurers; those not reporting the metric rank below. Exhibits covering only select insurers keep their own count.
+        const all = nbp.filter((r) => r.grp === 'Private').length, partial = peers.length <= all / 2;
+        return { k, value: s[col], change, rank, of: partial ? peers.length : all, partial };
       });
     },
   });
@@ -64,7 +66,7 @@
     const rows = rowsOf('sud'), r = rows && rows.find((x) => x.k === e.dataset.k), w = 'k=' + e.dataset.k;
     if (!r || r.value == null) { e.replaceChildren(el('span', 'v', '—')); return; }
     const out = [mark(el('span', 'v', fmt(e.dataset.f, r.value)), 'sud', 'value', w)];
-    const s = el('span', 's'); s.append('Rank ', mark(el('b', '', String(r.rank)), 'sud', 'rank', w), ' of ', mark(el('span', '', String(r.of)), 'sud', 'of', w), ' private');
+    const s = el('span', 's'); s.append('Rank ', mark(el('b', '', String(r.rank)), 'sud', 'rank', w), ' of ', mark(el('span', '', String(r.of)), 'sud', 'of', w), r.partial ? ' insurers covered' : ' private');
     out.push(s);
     if (r.change != null) {
       const good = r.change * (e.dataset.inv ? -1 : 1);
