@@ -1,0 +1,1 @@
+# Life insurance industry landscape, 6MFY27\n\nInteractive six-section dashboard (New business, Distribution, Products, Financials, Key ratios, Claims) with SUD Life highlighted.\nData: CompetitionTrack 6MFY27 by Finalytics (Nimeya Technologies).\n\nStatic site: open `index.html`, or enable GitHub Pages (Settings > Pages > Deploy from branch > `main` / root).\n
