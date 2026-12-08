@@ -87,13 +87,12 @@
     const t = tb.closest('table'); if (!t) return;
     const id = t.dataset.source, ths = $$('th[data-field]', t), cols = ths.map((h) => h.dataset.field), keys = (t.dataset.rowKey || 'insurer').split(',');
     let rows = rowsOf(id);
-    if (!rows) { const tr = el('tr'), td = el('td', 'msg', status(id)); td.colSpan = cols.length; tr.append(td); tb.replaceChildren(tr); return; }
+    if (!rows) { const tr = el('tr'), td = el('td', 'msg', status(id)); td.colSpan = cols.length + 1; tr.append(td); tb.replaceChildren(tr); return; }
     const vals = cols.filter((c) => !keys.includes(c));
     rows = rows.filter((r) => vals.some((c) => r[c] != null));
     if (t.dataset.only) { const [c, v] = t.dataset.only.split('='); rows = rows.filter((r) => r[c] === v); }
-    if (query && cols.includes('insurer')) rows = rows.filter((r) => r.insurer.toLowerCase().includes(query) || r.insurer === SUD);
     const s = sort[t.id];
-    const top = (r) => (r.grp === 'Total' ? 2 : pin && r.insurer === SUD ? 0 : 1);
+    const top = (r) => (r.grp === 'Total' ? 2 : 1);
     rows = rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => {
       if (top(a) !== top(b)) return top(a) - top(b);
       if (!s || a.grp === 'Total') return i - j;
@@ -101,9 +100,21 @@
       if (x == null || y == null) return (x == null) - (y == null) || i - j;
       return (typeof x === 'string' ? x.localeCompare(y) : x - y) * s.dir || i - j;
     }).map(([r]) => r);
+    // Row numbers rank private insurers in the current sort order, before the filter and the SUD Life first toggle.
+    const no = new Map(), numbered = !!t.querySelector('th.no');
+    let pos = 0, lastV, lastN;
+    rows.forEach((r) => {
+      if (r.grp === 'Total' || r.grp === 'LIC') return;
+      pos += 1;
+      const v = s ? r[s.f] : null, n = v != null && v === lastV ? lastN : pos; // equal values share a number
+      no.set(r, n); lastV = v; lastN = n;
+    });
+    if (query && cols.includes('insurer')) rows = rows.filter((r) => r.insurer.toLowerCase().includes(query) || r.insurer === SUD || r.grp === 'Total');
+    if (pin) rows = [...rows.filter((r) => r.insurer === SUD), ...rows.filter((r) => r.insurer !== SUD)];
     tb.replaceChildren(...rows.map((r) => {
       const tr = el('tr', (isSud(r, cols) ? 'sud ' : '') + (r.grp === 'Total' ? 'tot' : ''));
       if (keys.length > 1) tr.dataset.key = keys.map((k) => encodeURIComponent(r[k])).join(',');
+      if (numbered) tr.append(el('td', 'no', no.has(r) ? String(no.get(r)) : ''));
       ths.forEach((h) => {
         const f = h.dataset.f || 't', v = r[h.dataset.field], td = el('td', f === 't' ? 'tx' : '', fmt(f, v));
         if (signed[f] && v != null && !h.dataset.plain) {
@@ -195,6 +206,12 @@
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.t, true)));
   const h = location.hash.slice(1);
   show(secs.some((s) => s.id === h) ? h : 'nb');
+  // Insurer tables open ranked on their main column: Total if there is one, else the first 6MFY27 column.
+  $$('table[data-row-key=insurer]').forEach((t) => {
+    const hs = $$('th[data-field]', t).filter((x) => x.dataset.f && x.dataset.f !== 'g');
+    const main = hs.find((x) => /^Total( 6MFY27)?$/.test(x.textContent)) || hs.find((x) => x.textContent.includes('6MFY27')) || hs[0];
+    if (main) { sort[t.id] = { f: main.dataset.field, dir: -1 }; main.setAttribute('aria-sort', 'descending'); }
+  });
   $$('th[data-field]').forEach((th) => { th.tabIndex = 0; th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') th.click(); }); });
   $$('th[data-field]').forEach((th) => th.addEventListener('click', () => {
     const t = th.closest('table'), f = th.dataset.field, s = sort[t.id];
