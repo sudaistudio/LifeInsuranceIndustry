@@ -67,6 +67,16 @@ body{margin:0;background:var(--color-bg)}#dash-root{max-width:1280px;margin:0 au
 .ct th.hl,.ct td.hl{background:color-mix(in srgb,var(--sud) 16%,var(--color-panel));font-weight:var(--cds-font-weight-medium)}
 .ct th.hl{color:var(--sud)}
 .ct th.no,.ct td.no{text-align:right;color:var(--color-fg-muted);font-weight:400;width:1%;padding-right:2px;cursor:default}
+.ct .cset{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:var(--cds-font-size-caption);margin:8px 0}
+.ct .cset .lb{font-weight:var(--cds-font-weight-medium);min-width:76px}
+.ct .cq{font:inherit;color:var(--color-fg);background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.ct .cq:hover{border-color:var(--sud);color:var(--sud)}
+.ct .pick{position:relative}
+.ct .pick summary{cursor:pointer;border:1px solid var(--sud);color:var(--sud);border-radius:999px;padding:3px 12px;list-style:none}
+.ct .pick summary::after{content:" \25BE"}
+.ct .plist{position:absolute;z-index:6;top:calc(100% + 4px);left:0;background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:4px 14px;max-height:320px;overflow:auto;white-space:nowrap}
+.ct tr.grp td{background:var(--color-bg);font-weight:var(--cds-font-weight-medium);color:var(--sud);border-top:1px solid var(--color-fg-muted)}
+.ct td.best{color:var(--color-ok);font-weight:700}
 .ct .sec[hidden]{display:none}
 .ct .xl{display:block;font:inherit;font-size:var(--cds-font-size-caption);color:var(--sud);background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;cursor:pointer;margin:2px 0 8px}
 .ct .xl:hover{border-color:var(--sud)}.ct .xl:disabled{opacity:.4;cursor:default}

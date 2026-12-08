@@ -262,7 +262,10 @@
   const cardRows = (card) => {
     const t = card.querySelector('table'), ch = card.querySelector('.chart'), sel = card.querySelector('select');
     let head, body;
-    if (t) {
+    if (t && t.dataset.cmp) {
+      head = $$('thead th', t).map((h) => h.textContent);
+      body = $$('tbody tr', t).filter((r) => r._x).map((r) => r._x);
+    } else if (t) {
       head = $$('th[data-field]', t).map((h) => h.textContent + (/^[pg]$/.test(h.dataset.f || '') && !h.textContent.includes('%') ? ', %' : ''));
       body = $$('tbody tr', t).filter((r) => r._x).map((r) => r._x);
     } else if (ch) {
