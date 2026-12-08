@@ -48,6 +48,12 @@
   });
 
   let query = '', pin = false;
+  // The filter box and the SUD Life first toggle apply to tables and charts alike.
+  const pick = (rows) => {
+    const out = query ? rows.filter((r) => r.insurer.toLowerCase().includes(query) || r.insurer === SUD || r.grp === 'Total') : rows;
+    return pin ? [...out.filter((r) => r.insurer === SUD), ...out.filter((r) => r.insurer !== SUD)] : out;
+  };
+  const redraw = () => ['rows', 'bar', 'stack'].forEach((name) => dash.draw(name));
   const sort = {};
   const rowsOf = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : null; };
   const status = (id) => { const s = dash.data(id).status; return s === 'error' || s === 'missing' ? 'This part failed to load.' : 'Loading…'; };
@@ -136,15 +142,15 @@
     const lo = Math.min(0, d3.min(rows, (r) => r[col])), hi = Math.max(0, d3.max(rows, (r) => r[col])), x = d3.scaleLinear([lo, hi || 1], [0, 100]);
     const box = el('div', 'bars'); box.setAttribute('role', 'img');
     box.setAttribute('aria-label', (sel ? sel.selectedOptions[0].textContent : e.dataset.label) + ' by insurer, ranked, SUD Life highlighted');
-    const tt = tip(e);
-    rows.forEach((r) => {
+    const tt = tip(e), full = rows;
+    pick(rows).forEach((r) => {
       const row = el('div', 'br' + (r.insurer === SUD ? ' sud' : '')), track = el('div', 'trk'), bar = el('i');
       const a = x(Math.min(0, r[col])), b = x(Math.max(0, r[col]));
-      const rk = 1 + rows.filter((o) => (asc ? o[col] < r[col] : o[col] > r[col])).length;
+      const rk = 1 + full.filter((o) => (asc ? o[col] < r[col] : o[col] > r[col])).length;
       bar.style.left = a + '%'; bar.style.width = Math.max(b - a, 0.4) + '%';
       track.append(bar);
       row.append(el('span', 'rk', String(rk)), el('span', 'nm', r.insurer), track, el('span', 'vl', fmt(f, r[col])));
-      row.onmousemove = (ev) => tt.show(ev, [r.insurer, fmt(f, r[col]), 'Rank ' + rk + ' of ' + rows.length]);
+      row.onmousemove = (ev) => tt.show(ev, [r.insurer, fmt(f, r[col]), 'Rank ' + rk + ' of ' + full.length]);
       row.onmouseleave = tt.hide;
       row._x = [rk, r.insurer, r[col]];
       box.append(row);
@@ -161,7 +167,7 @@
     rows = rows.filter((r) => r.insurer !== 'Others' && fields.some((c) => r[c] > 0));
     const box = el('div', 'bars'); box.setAttribute('role', 'img'); box.setAttribute('aria-label', e.dataset.label);
     const tt = tip(e);
-    rows.forEach((r) => {
+    pick(rows).forEach((r) => {
       const tot = d3.sum(fields, (c) => Math.max(0, r[c] || 0));
       const row = el('div', 'br st' + (r.insurer === SUD ? ' sud' : '') + (r.grp === 'Total' ? ' tot' : '')), track = el('div', 'trk');
       fields.forEach((c, i) => {
@@ -198,8 +204,8 @@
     th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
     dash.draw('rows');
   }));
-  $$('input.q').forEach((i) => i.addEventListener('input', () => { query = i.value.trim().toLowerCase(); dash.draw('rows'); }));
-  $$('input.pin').forEach((i) => i.addEventListener('change', () => { pin = i.checked; dash.draw('rows'); }));
+  $$('input.q').forEach((i) => i.addEventListener('input', () => { query = i.value.trim().toLowerCase(); redraw(); }));
+  $$('input.pin').forEach((i) => i.addEventListener('change', () => { pin = i.checked; redraw(); }));
   $$('.card select, .card input.lic').forEach((c) => c.addEventListener('change', () => dash.draw('bar')));
   $$('.lg i').forEach((s) => { s.style.background = dash.colors[+s.dataset.i % dash.colors.length]; });
   // Excel download: a minimal .xlsx (one sheet, stored zip) of what the card shows.
