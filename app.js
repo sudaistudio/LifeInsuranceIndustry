@@ -5,7 +5,7 @@
   const pc = (v) => String(+v.toFixed(Math.abs(v) < 1 ? 3 : 1));
   const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') ;
   const F = {
-    n2: nf(2, 2), n1: nf(1, 1), n0: nf(0, 0), n: nf(0, 4), p: (v) => pc(v) + '%',
+    n2: nf(2, 2), n1: nf(1, 1), n0: nf(0, 0), n: nf(0, 4), p: (v) => pc(v) + '%', p2: (v) => v.toFixed(2) + '%',
     g: (v) => sg(v) + pc(Math.abs(v)) + '%', bps: (v) => sg(v) + nf(0, 0)(Math.abs(v)),
     d: (v) => sg(v) + nf(0, 2)(Math.abs(v)), x: (v) => nf(1, 1)(v) + 'x', t: (v) => v,
   };
@@ -17,8 +17,8 @@
   dash.calc('sud', {
     title: 'SUD Life position among private insurers',
     description: 'For each metric: the SUD Life value, its change, and its rank among the private insurers that report it (1 = best; ties share a rank).',
-    inputs: ['nbp', 'ape', 'prem', 'pol', 'chan', 'agents', 'network', 'prodmix', 'protann', 'ats', 'fin', 'aum', 'pers', 'capital', 'csr', 'clind'],
-    fn: (nbp, ape, prem, pol, chan, agents, network, prodmix, protann, ats, fin, aum, pers, capital, csr, clind) => {
+    inputs: ['nbp', 'ape', 'prem', 'pol', 'chan', 'agents', 'network', 'prodmix', 'protann', 'ats', 'fin', 'aum', 'pers', 'capital', 'csr', 'clind', 'griev'],
+    fn: (nbp, ape, prem, pol, chan, agents, network, prodmix, protann, ats, fin, aum, pers, capital, csr, clind, griev) => {
       // [key, rows, value column, growth column, 1 = higher is better, prior-period column]
       const spec = [
         ['nbp', nbp, 'nbp27', 'nbp_g', 1], ['ind_nbp', nbp, 'ind27', 'ind_g', 1], ['grp_nbp', nbp, 'gr27', 'gr_g', 1],
@@ -33,6 +33,8 @@
         ['sol', capital, 'sol27', null, 1, 'sol26'], ['cap', capital, 'cap27', null, 1, 'cap26'],
         ['csr_i', csr, 'ind27', null, 1, 'ind26'], ['csr_g', csr, 'grp27', null, 1, 'grp26'],
         ['death', clind, 'a_death', null, 1], ['surr', clind, 'a_surr', null, -1], ['early', clind, 'early', null, -1],
+        // Grievances: rank 1 = most complaints.
+        ['gr_total', griev, 'total', null, 1], ['gr_pct', griev, 'pct', null, 1], ['gr_ubp', griev, 'ubp_sh', null, 1],
       ];
       return spec.map(([k, rows, col, growth, dir, prior]) => {
         const peers = rows.filter((r) => r.grp === 'Private' && r[col] != null);

@@ -5,7 +5,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const nf = (a, b) => (v) => v.toLocaleString('en-IN', { minimumFractionDigits: a, maximumFractionDigits: b });
   const pc = (v) => String(+v.toFixed(Math.abs(v) < 1 ? 3 : 1)), sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
-  const F = { n2: nf(2, 2), n1: nf(1, 1), n0: nf(0, 0), p: (v) => pc(v) + '%', g: (v) => sg(v) + pc(Math.abs(v)) + '%', bps: (v) => sg(v) + nf(0, 0)(Math.abs(v)) + ' bps', d: (v) => sg(v) + nf(0, 0)(Math.abs(v)), x: (v) => nf(1, 1)(v) + 'x' };
+  const F = { n2: nf(2, 2), n1: nf(1, 1), n0: nf(0, 0), p: (v) => pc(v) + '%', p2: (v) => v.toFixed(2) + '%', g: (v) => sg(v) + pc(Math.abs(v)) + '%', bps: (v) => sg(v) + nf(0, 0)(Math.abs(v)) + ' bps', d: (v) => sg(v) + nf(0, 0)(Math.abs(v)), x: (v) => nf(1, 1)(v) + 'x' };
 
   // Each channel's share of an insurer's retail NBP, 6MFY27.
   dash.calc('chanshare', {
@@ -19,8 +19,8 @@
   });
 
   // [section, parameter, dataset, column, format, 1 = higher is better / -1 = lower is better / 0 = neutral]
-  const NB = 'New business', DI = 'Distribution', PR = 'Products', FI = 'Financials', RA = 'Key ratios', CL = 'Claims';
-  const SECS = { nb: NB, dist: DI, prod: PR, fin: FI, ratio: RA, claims: CL };
+  const NB = 'New business', DI = 'Distribution', PR = 'Products', FI = 'Financials', RA = 'Key ratios', CL = 'Claims', GR = 'Grievances';
+  const SECS = { nb: NB, dist: DI, prod: PR, fin: FI, ratio: RA, claims: CL, griev: GR };
   const P = [
     [NB, 'Total NBP, ₹ bn', 'nbp', 'nbp27', 'n2', 1], [NB, 'Total NBP growth', 'nbp', 'nbp_g', 'g', 1], [NB, 'Total NBP market share', 'nbp', 'nbp_ms27', 'p', 1],
     [NB, 'Retail NBP, ₹ bn', 'nbp', 'ind27', 'n2', 1], [NB, 'Retail NBP growth', 'nbp', 'ind_g', 'g', 1], [NB, 'Retail NBP market share', 'nbp', 'ind_ms27', 'p', 1],
@@ -56,6 +56,9 @@
     [CL, 'Individual death claims paid, ₹ bn', 'clind', 'a_death', 'n2', 0], [CL, 'Individual death claims, number', 'clind', 'c_death', 'n0', 0],
     [CL, 'Individual maturity payouts, ₹ bn', 'clind', 'a_mat', 'n2', 0], [CL, 'Individual surrenders paid, ₹ bn', 'clind', 'a_surr', 'n2', 0],
     [CL, 'Individual claims within 3 years', 'clind', 'early', 'p', -1], [CL, 'Group death claims paid, ₹ bn', 'clgrp', 'a_death', 'n2', 0], [CL, 'Group claims within 3 years', 'clgrp', 'early', 'p', 0],
+    [GR, 'Total grievances, Apr–Sep 2026', 'griev', 'total', 'n0', -1], [GR, 'Grievances as % of individual policies issued', 'griev', 'pct', 'p2', -1],
+    [GR, 'Unfair business practices complaints', 'griev', 'ubp', 'n0', -1], [GR, 'Unfair business practices share of grievances', 'griev', 'ubp_sh', 'p', -1],
+    [GR, 'Death claim complaints', 'griev', 'death', 'n0', -1], [GR, 'Policy servicing complaints', 'griev', 'servicing', 'n0', -1], [GR, 'Survival claim complaints', 'griev', 'survival', 'n0', -1],
   ];
   const SOURCES = [...new Set(P.map((p) => p[2]))];
   const PEERS = ['SBI Life', 'Canara HSBC Life', 'PNB MetLife', 'IndiaFirst Life'];
